@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-Voting Rapat Anggota</title>
+<style>
+:root{--ink:#14213d;--bg:#fff;--mut:#5b6475;--line:#d9dde5;--ya:#1b7f5c;--no:#b3261e;--ab:#6b7280}
+@media(prefers-color-scheme:dark){:root{--ink:#eef1f7;--bg:#10141f;--mut:#9aa3b5;--line:#2a3144}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,'Times New Roman',serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+body.layar main{max-width:1100px;padding-top:6vh}
+h1{font-size:1.1rem;margin:0 0 18px;color:var(--mut);font-weight:normal}
+h2{font-size:1.6rem;line-height:1.3;margin:6px 0 14px}
+body.layar h2{font-size:clamp(2rem,5vw,3.6rem)}
+.mut{color:var(--mut)}
+input,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=password],input[type=number],textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;background:transparent;margin:6px 0 12px}
+button{padding:14px 18px;border:2px solid var(--ink);border-radius:6px;background:transparent;cursor:pointer;font-weight:bold}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+button.p{background:var(--ink);color:var(--bg)}
+.pilih{display:grid;gap:12px;margin-top:14px}
+.pilih button{font-size:1.3rem;padding:20px}
+.b-Setuju{border-color:var(--ya);color:var(--ya)}.b-Tidak{border-color:var(--no);color:var(--no)}.b-Abstain{border-color:var(--ab);color:var(--ab)}
+.bar{margin:12px 0}.bar span{display:block;font-size:1.2rem;margin-bottom:4px}
+body.layar .bar span{font-size:1.8rem}
+.bar b{display:block;height:26px;background:var(--line);border-radius:4px;overflow:hidden}
+body.layar .bar b{height:44px}
+.bar i{display:block;height:100%;transition:width .5s}
+.i-Setuju{background:var(--ya)}.i-Tidak{background:var(--no)}.i-Abstain{background:var(--ab)}
+.box{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.ok{color:var(--ya)}.err{color:var(--no)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// ISI DUA BARIS INI (dari Supabase > Project Settings > API)
+const SB_URL='https://yawobkofusfmqawzuamp.supabase.co';
+const SB_KEY='sb_publishable_OxSu5kjCLNWNk3Y--N_iCg_8KR62qrU';
+
+const $=s=>document.querySelector(s);
+const h=(t,p={},...k)=>{const e=document.createElement(t);for(const a in p){if(a==='onclick')e.onclick=p[a];else e.setAttribute(a,p[a])}k.flat().forEach(x=>e.append(x));return e};
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const OPS=['Setuju','Tidak','Abstain'];
+let cur=null,mode=location.hash.slice(1)||'anggota';
+
+async function rpc(n,a={}){
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(a)});
+  const t=await r.json();
+  if(!r.ok)throw new Error(t.message||'Terjadi kesalahan');
+  return t;
+}
+const say=(t,bad)=>{const m=$('#msg');if(m){m.textContent=t;m.className=bad?'err':'ok'}};
+
+function bars(p){
+  const r=p.res,sum=(r.Setuju+r.Tidak+r.Abstain)||1;
+  return OPS.map(k=>h('div',{class:'bar'},h('span',{},k+': '+r[k]+' suara ('+Math.round(r[k]*100/sum)+'%)'),h('b',{},h('i',{class:'i-'+k,style:'width:'+(r[k]*100/sum)+'%'}))));
+}
+
+function paint(){
+  const box=$('#poll');if(!box)return;
+  box.replaceChildren();
+  const p=cur;
+  if(!p){box.append(h('p',{class:'mut'},'Menunggu pertanyaan dari operator.'));return}
+  box.append(h('h2',{},p.q));
+  box.append(h('p',{class:'mut'},(p.status==='open'?'Voting dibuka. ':'Voting ditutup. ')+'Suara masuk: '+p.voted+' dari '+p.total+' kode.'));
+  if(p.res)box.append(...bars(p));
+  else box.append(h('p',{class:'mut'},'Hasil ditampilkan setelah voting ditutup.'));
+  if(mode==='anggota'){
+    const done=LS.g('v'+p.id);
+    if(done)box.append(h('p',{class:'ok'},'Suara Anda sudah tercatat: '+done+'.'));
+    else if(p.status==='open'){
+      const w=h('div',{class:'pilih'});
+      OPS.forEach(k=>w.append(h('button',{class:'b-'+k,onclick:()=>vote(p.id,k)},k)));
+      box.append(w);
+    }
+  }
+}
+
+async function vote(id,k){
+  const c=$('#kode').value.trim();
+  if(!c){say('Masukkan kode Anda lebih dulu.',1);return}
+  try{
+    const r=await rpc('cast_vote',{c,pid:id,ch:k});
+    if(r==='ok'){LS.s('v'+id,k);say('');paint()}
+    else say({kode_salah:'Kode tidak dikenal. Periksa kembali kode Anda.',sudah:'Kode ini sudah dipakai untuk pertanyaan ini.',ditutup:'Voting sudah ditutup.'}[r]||r,1);
+  }catch(e){say(e.message,1)}
+}
+
+async function tick(){
+  try{cur=await rpc('get_active');paint()}catch(e){say('Koneksi bermasalah, mencoba lagi...',1)}
+}
+
+function anggota(a){
+  a.append(h('h1',{},'Voting rapat anggota'),
+    h('label',{for:'kode'},'Kode suara Anda'),
+    h('input',{type:'text',id:'kode',autocomplete:'off',autocapitalize:'characters'}),
+    h('p',{id:'msg','aria-live':'polite'}),h('div',{id:'poll'}));
+}
+function layar(a){
+  document.body.classList.add('layar');
+  a.append(h('div',{id:'poll'}),h('p',{id:'msg',class:'mut'}));
+}
+
+function operator(a){
+  const pin=h('input',{type:'password',id:'pin',autocomplete:'off'});
+  const q=h('textarea',{id:'q',rows:'3'});
+  const live=h('input',{type:'checkbox',id:'live',checked:'checked'});
+  const n=h('input',{type:'number',id:'n',value:'130',min:'1'});
+  const out=h('textarea',{id:'kodes',rows:'6',readonly:'readonly'});
+  const P=()=>$('#pin').value;
+  a.append(h('h1',{},'Panel operator'),
+    h('label',{for:'pin'},'PIN operator'),pin,
+    h('p',{id:'msg','aria-live':'polite'}),
+    h('div',{class:'box'},h('label',{for:'q'},'Pertanyaan yang akan divoting'),q,
+      h('label',{},live,' Tampilkan hasil selama voting berlangsung'),
+      h('div',{class:'row',style:'margin-top:12px'},
+        h('button',{class:'p',onclick:async()=>{
+          if(!$('#q').value.trim()){say('Tulis pertanyaan dulu.',1);return}
+          try{await rpc('op_create',{p:P(),q:$('#q').value.trim(),live:$('#live').checked});say('Voting dibuka.');$('#q').value='';tick()}catch(e){say(e.message,1)}}},'Buka voting'),
+        h('button',{onclick:async()=>{try{await rpc('op_close',{p:P()});say('Voting ditutup.');tick()}catch(e){say(e.message,1)}}},'Tutup voting'))),
+    h('div',{class:'box'},h('div',{id:'poll'})),
+    h('div',{class:'box'},h('label',{for:'n'},'Buat kode suara baru (jumlah)'),n,
+      h('button',{onclick:async()=>{try{const c=await rpc('op_codes',{p:P(),n:+$('#n').value});$('#kodes').value=c.join('\n');say('Kode dibuat. Salin dan cetak sekarang; kode tidak bisa ditampilkan lagi.')}catch(e){say(e.message,1)}}},'Buat kode'),out),
+    h('div',{class:'box'},h('button',{onclick:async()=>{
+      try{
+        const d=await rpc('op_export',{p:P()});
+        const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+        const rows=[['No','Pertanyaan','Dibuka','Ditutup','Setuju','Tidak','Abstain','Total']].concat(d.map((x,i)=>[i+1,q(x.pertanyaan),x.dibuka,x.ditutup||'',x.setuju,x.tidak,x.abstain,x.setuju+x.tidak+x.abstain]));
+        const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));
+        const l=h('a',{href:url,download:'hasil-voting.csv'});document.body.append(l);l.click();l.remove();say('Hasil diekspor.');
+      }catch(e){say(e.message,1)}}},'Ekspor hasil (CSV)')));
+}
+
+const app=$('#app');
+({anggota,layar,operator}[mode]||anggota)(app);
+tick();setInterval(tick,3000);
+</script>
+</body>
+</html>
