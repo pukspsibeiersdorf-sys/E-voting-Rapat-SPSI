@@ -99,7 +99,50 @@ input[type=text]#kode{
   text-align:center;
   background:var(--card);
   box-shadow:var(--shadow);
+  margin:0;
 }
+.input-group{
+  display:flex;
+  gap:10px;
+  align-items:stretch;
+  margin:6px 0 14px;
+}
+.input-group input{
+  margin:0;
+  flex:1;
+}
+.input-group button{
+  white-space:nowrap;
+  padding:0 22px;
+}
+.badge-info{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:var(--card);
+  border:1.5px solid var(--brand);
+  padding:12px 16px;
+  border-radius:14px;
+  margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.badge-info span{
+  font-size:0.95rem;
+  font-weight:600;
+}
+.badge-info b{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:1.05rem;
+  letter-spacing:0.08em;
+  color:var(--brand);
+}
+.btn-sm{
+  padding:7px 13px;
+  font-size:0.82rem;
+  border-radius:9px;
+}
+.hidden{display:none !important}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand);cursor:pointer}
 textarea#kodes{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.9rem;background:var(--bg)}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
@@ -226,47 +269,33 @@ const h=(t,p={},...k)=>{const e=document.createElement(t);for(const a in p){if(a
 const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const OPS=['Setuju','Tidak','Abstain'];
 let cur=null,mode=location.hash.slice(1)||'anggota';
+let kodeAktif=LS.g('kode_anggota')||'';
+let opUnlocked=false;
 
 async function rpc(n,a={}){
-  const r=await fetch(SB_URL+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(a)});
-  const t=await r.json();
-  if(!r.ok)throw new Error(t.message||'Terjadi kesalahan');
-  return t;
-}
-const say=(t,bad)=>{const m=$('#msg');if(m){m.textContent=t;m.className=bad?'err':'ok'}};
-
-function bars(p){
-  const r=p.res,sum=(r.Setuju+r.Tidak+r.Abstain)||1;
-  return OPS.map(k=>h('div',{class:'bar'},h('span',{},k+': '+r[k]+' suara ('+Math.round(r[k]*100/sum)+'%)'),h('b',{},h('i',{class:'i-'+k,style:'width:'+(r[k]*100/sum)+'%'}))));
-}
-
-function paint(){
-  const box=$('#poll');if(!box)return;
-  box.replaceChildren();
-  const p=cur;
-  if(!p){box.append(h('p',{class:'mut'},'Menunggu pertanyaan dari operator.'));return}
-  box.append(h('h2',{},p.q));
-  box.append(h('p',{class:'mut'},(p.status==='open'?'Voting dibuka. ':'Voting ditutup. ')+'Suara masuk: '+p.voted+' dari '+p.total+' kode.'));
-  if(p.res)box.append(...bars(p));
-  else box.append(h('p',{class:'mut'},'Hasil ditampilkan setelah voting ditutup.'));
+// ... existing code ... -->
   if(mode==='anggota'){
     const done=LS.g('v'+p.id);
     if(done)box.append(h('p',{class:'ok'},'Suara Anda sudah tercatat: '+done+'.'));
     else if(p.status==='open'){
-      const w=h('div',{class:'pilih'});
-      OPS.forEach(k=>w.append(h('button',{class:'b-'+k,onclick:()=>vote(p.id,k)},k)));
-      box.append(w);
+      if(!kodeAktif){
+        box.append(h('p',{class:'mut',style:'margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)'},'Silakan masukkan dan konfirmasi Kode Suara Anda di atas untuk memunculkan tombol pilihan.'));
+      }else{
+        const w=h('div',{class:'pilih'});
+        OPS.forEach(k=>w.append(h('button',{class:'b-'+k,onclick:()=>vote(p.id,k)},k)));
+        box.append(w);
+      }
     }
   }
 }
 
 async function vote(id,k){
-  const c=$('#kode').value.trim();
-  if(!c){say('Masukkan kode Anda lebih dulu.',1);return}
+  const c=kodeAktif.trim();
+  if(!c){say('Konfirmasi kode Anda lebih dulu.',1);return}
   try{
     const r=await rpc('cast_vote',{c,pid:id,ch:k});
     if(r==='ok'){LS.s('v'+id,k);say('');paint()}
-    else say({kode_salah:'Kode tidak dikenal. Periksa kembali kode Anda.',sudah:'Kode ini sudah dipakai untuk pertanyaan ini.',ditutup:'Voting sudah ditutup.'}[r]||r,1);
+    else say({kode_salah:'Kode tidak dikenal. Klik "Ganti Kode" dan periksa kembali kode Anda.',sudah:'Kode ini sudah dipakai untuk pertanyaan ini.',ditutup:'Voting sudah ditutup.'}[r]||r,1);
   }catch(e){say(e.message,1)}
 }
 
@@ -275,10 +304,61 @@ async function tick(){
 }
 
 function anggota(a){
-  a.append(h('h1',{},'Voting rapat anggota'),
-    h('label',{for:'kode'},'Kode suara Anda'),
-    h('input',{type:'text',id:'kode',autocomplete:'off',autocapitalize:'characters'}),
-    h('p',{id:'msg','aria-live':'polite'}),h('div',{id:'poll'}));
+  const formWrap=h('div',{id:'kode-form'});
+  const badgeWrap=h('div',{id:'kode-badge',class:'badge-info hidden'});
+  const inp=h('input',{type:'text',id:'kode',placeholder:'CONTOH: A7X9',autocomplete:'off',autocapitalize:'characters',value:kodeAktif});
+
+  const syncKodeUI=()=>{
+    if(kodeAktif){
+      formWrap.classList.add('hidden');
+      badgeWrap.classList.remove('hidden');
+      badgeWrap.replaceChildren(
+        h('span',{},'Kode aktif: ',h('b',{},kodeAktif)),
+        h('button',{class:'btn-sm',onclick:()=>{
+          kodeAktif='';
+          LS.s('kode_anggota','');
+          inp.value='';
+          say('');
+          syncKodeUI();
+          paint();
+          inp.focus();
+        }},'Ganti Kode')
+      );
+    }else{
+      formWrap.classList.remove('hidden');
+      badgeWrap.classList.add('hidden');
+    }
+  };
+
+  const konfirmasi=()=>{
+    const val=inp.value.trim().toUpperCase();
+    if(!val){say('Masukkan kode suara Anda terlebih dahulu.',1);inp.focus();return}
+    kodeAktif=val;
+    LS.s('kode_anggota',val);
+    say('');
+    syncKodeUI();
+    paint();
+  };
+
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();konfirmasi()}});
+
+  formWrap.append(
+    h('label',{for:'kode'},'Masukkan Kode Suara Anda'),
+    h('div',{class:'input-group'},
+      inp,
+      h('button',{class:'p',onclick:konfirmasi},'Konfirmasi Kode')
+    )
+  );
+
+  a.append(
+    h('h1',{},'Voting rapat anggota'),
+    formWrap,
+    badgeWrap,
+    h('p',{id:'msg','aria-live':'polite'}),
+    h('div',{id:'poll'})
+  );
+
+  syncKodeUI();
 }
 function layar(a){
   document.body.classList.add('layar');
@@ -286,15 +366,57 @@ function layar(a){
 }
 
 function operator(a){
-  const pin=h('input',{type:'password',id:'pin',autocomplete:'off'});
-  const q=h('textarea',{id:'q',rows:'3'});
+  const pin=h('input',{type:'password',id:'pin',placeholder:'Masukkan PIN operator',autocomplete:'off'});
+  const pinForm=h('div',{id:'pin-form'});
+  const pinBadge=h('div',{id:'pin-badge',class:'badge-info hidden'});
+  const workspace=h('div',{id:'op-workspace',class:'hidden'});
+
+  const q=h('textarea',{id:'q',rows:'3',placeholder:'Tulis usulan atau pertanyaan rapat di sini...'});
   const live=h('input',{type:'checkbox',id:'live',checked:'checked'});
   const n=h('input',{type:'number',id:'n',value:'130',min:'1'});
-  const out=h('textarea',{id:'kodes',rows:'6',readonly:'readonly'});
-  const P=()=>$('#pin').value;
-  a.append(h('h1',{},'Panel operator'),
-    h('label',{for:'pin'},'PIN operator'),pin,
-    h('p',{id:'msg','aria-live':'polite'}),
+  const out=h('textarea',{id:'kodes',rows:'6',readonly:'readonly',placeholder:'Kode yang dibuat akan muncul di sini...'});
+  const P=()=>pin.value.trim();
+
+  const syncOpUI=()=>{
+    if(opUnlocked){
+      pinForm.classList.add('hidden');
+      pinBadge.classList.remove('hidden');
+      workspace.classList.remove('hidden');
+      pinBadge.replaceChildren(
+        h('span',{},'Status: ',h('b',{},'Panel Operator Terbuka')),
+        h('button',{class:'btn-sm',onclick:()=>{
+          opUnlocked=false;
+          pin.value='';
+          say('');
+          syncOpUI();
+          pin.focus();
+        }},'Kunci Panel')
+      );
+    }else{
+      pinForm.classList.remove('hidden');
+      pinBadge.classList.add('hidden');
+      workspace.classList.add('hidden');
+    }
+  };
+
+  const masukOp=()=>{
+    if(!P()){say('Masukkan PIN operator terlebih dahulu.',1);pin.focus();return}
+    opUnlocked=true;
+    say('');
+    syncOpUI();
+  };
+
+  pin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();masukOp()}});
+
+  pinForm.append(
+    h('label',{for:'pin'},'PIN Operator'),
+    h('div',{class:'input-group'},
+      pin,
+      h('button',{class:'p',onclick:masukOp},'Masuk Panel')
+    )
+  );
+
+  workspace.append(
     h('div',{class:'box'},h('label',{for:'q'},'Pertanyaan yang akan divoting'),q,
       h('label',{},live,' Tampilkan hasil selama voting berlangsung'),
       h('div',{class:'row',style:'margin-top:12px'},
@@ -312,7 +434,18 @@ function operator(a){
         const rows=[['No','Pertanyaan','Dibuka','Ditutup','Setuju','Tidak','Abstain','Total']].concat(d.map((x,i)=>[i+1,q(x.pertanyaan),x.dibuka,x.ditutup||'',x.setuju,x.tidak,x.abstain,x.setuju+x.tidak+x.abstain]));
         const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));
         const l=h('a',{href:url,download:'hasil-voting.csv'});document.body.append(l);l.click();l.remove();say('Hasil diekspor.');
-      }catch(e){say(e.message,1)}}},'Ekspor hasil (CSV)')));
+      }catch(e){say(e.message,1)}}},'Ekspor hasil (CSV)'))
+  );
+
+  a.append(
+    h('h1',{},'Panel operator'),
+    pinForm,
+    pinBadge,
+    h('p',{id:'msg','aria-live':'polite'}),
+    workspace
+  );
+
+  syncOpUI();
 }
 
 const app=$('#app');
