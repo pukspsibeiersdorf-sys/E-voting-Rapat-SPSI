@@ -4,257 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-Voting Rapat Anggota</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --ink:#0f172a;
-  --bg:#f1f5f9;
-  --card:#ffffff;
-  --mut:#64748b;
-  --line:#e2e8f0;
-  --ya:#059669;
-  --ya-bg:#ecfdf5;
-  --no:#dc2626;
-  --no-bg:#fef2f2;
-  --ab:#475569;
-  --ab-bg:#f8fafc;
-  --brand:#1e3a8a;
-  --brand-soft:#eff6ff;
-  --shadow:0 10px 25px -5px rgba(15,23,42,0.06), 0 8px 10px -6px rgba(15,23,42,0.04);
-}
-@media(prefers-color-scheme:dark){
-  :root{
-    --ink:#f8fafc;
-    --bg:#0b1120;
-    --card:#151e32;
-    --mut:#94a3b8;
-    --line:#27354f;
-    --ya:#10b981;
-    --ya-bg:rgba(16,185,129,0.12);
-    --no:#f87171;
-    --no-bg:rgba(248,113,113,0.12);
-    --ab:#94a3b8;
-    --ab-bg:rgba(148,163,184,0.12);
-    --brand:#3b82f6;
-    --brand-soft:rgba(59,130,246,0.15);
-    --shadow:0 10px 25px -5px rgba(0,0,0,0.4);
-  }
-}
+:root{--ink:#14213d;--bg:#fff;--mut:#5b6475;--line:#d9dde5;--ya:#1b7f5c;--no:#b3261e;--ab:#6b7280}
+@media(prefers-color-scheme:dark){:root{--ink:#eef1f7;--bg:#10141f;--mut:#9aa3b5;--line:#2a3144}}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  background-image:radial-gradient(at 0% 0%, var(--brand-soft) 0px, transparent 50%);
-  color:var(--ink);
-  font:16px/1.6 'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
-  min-height:100vh;
-}
-main{max-width:680px;margin:0 auto;padding:28px 18px 56px}
-body.layar main{max-width:1080px;padding-top:6vh}
-
-/* Header & Tipografi */
-h1{
-  font-size:1.35rem;
-  margin:0 0 22px;
-  color:var(--ink);
-  font-weight:800;
-  letter-spacing:-0.02em;
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-h1::before{
-  content:"";
-  display:inline-block;
-  width:10px;
-  height:26px;
-  border-radius:6px;
-  background:linear-gradient(180deg,var(--brand),#3b82f6);
-}
-h2{font-size:1.55rem;line-height:1.35;margin:4px 0 10px;font-weight:800;letter-spacing:-0.02em}
-body.layar h2{font-size:clamp(2rem,4.5vw,3.4rem);margin-bottom:14px}
-.mut{color:var(--mut);font-size:0.95rem;margin-top:0}
-body.layar .mut{font-size:1.25rem}
-
-/* Form Inputs & Labels */
-label{display:block;font-size:0.875rem;font-weight:700;color:var(--ink);margin-bottom:4px}
-label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;margin:10px 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,'Times New Roman',serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+body.layar main{max-width:1100px;padding-top:6vh}
+h1{font-size:1.1rem;margin:0 0 18px;color:var(--mut);font-weight:normal}
+h2{font-size:1.6rem;line-height:1.3;margin:6px 0 14px}
+body.layar h2{font-size:clamp(2rem,5vw,3.6rem)}
+.mut{color:var(--mut)}
 input,textarea,button{font:inherit;color:inherit}
-input[type=text],input[type=password],input[type=number],textarea{
-  width:100%;
-  padding:13px 15px;
-  border:1.5px solid var(--line);
-  border-radius:12px;
-  background:var(--card);
-  margin:4px 0 16px;
-  transition:border-color .2s, box-shadow .2s;
-}
-input[type=text]#kode{
-  font-size:1.25rem;
-  font-weight:700;
-  letter-spacing:0.12em;
-  text-transform:uppercase;
-  text-align:center;
-  background:var(--card);
-  box-shadow:var(--shadow);
-  margin:0;
-}
-.input-group{
-  display:flex;
-  gap:10px;
-  align-items:stretch;
-  margin:6px 0 14px;
-}
-.input-group input{
-  margin:0;
-  flex:1;
-}
-.input-group button{
-  white-space:nowrap;
-  padding:0 22px;
-}
-.badge-info{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  background:var(--card);
-  border:1.5px solid var(--brand);
-  padding:12px 16px;
-  border-radius:14px;
-  margin-bottom:16px;
-  box-shadow:var(--shadow);
-}
-.badge-info span{
-  font-size:0.95rem;
-  font-weight:600;
-}
-.badge-info b{
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:1.05rem;
-  letter-spacing:0.08em;
-  color:var(--brand);
-}
-.btn-sm{
-  padding:7px 13px;
-  font-size:0.82rem;
-  border-radius:9px;
-}
-.hidden{display:none !important}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand);cursor:pointer}
-textarea#kodes{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.9rem;background:var(--bg)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
-input[type=text]:focus,input[type=password]:focus,input[type=number]:focus,textarea:focus{
-  border-color:var(--brand);
-  box-shadow:0 0 0 4px var(--brand-soft);
-}
-
-/* Tombol Umum */
-button{
-  padding:13px 20px;
-  border:1.5px solid var(--line);
-  border-radius:12px;
-  background:var(--card);
-  cursor:pointer;
-  font-weight:700;
-  font-size:0.95rem;
-  transition:all .18s ease;
-  box-shadow:0 2px 4px rgba(0,0,0,0.03);
-}
-button:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(0,0,0,0.07);border-color:var(--mut)}
-button:active{transform:translateY(0)}
-button.p{background:var(--brand);color:#ffffff;border-color:var(--brand)}
-button.p:hover{filter:brightness(1.1);border-color:var(--brand)}
-
-/* Kartu Utama & Section Box */
-#poll{
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:20px;
-  padding:24px;
-  box-shadow:var(--shadow);
-  margin-top:8px;
-}
-body.layar #poll{padding:36px 40px;border-radius:26px}
-.box{
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:18px;
-  padding:22px;
-  margin-top:18px;
-  box-shadow:var(--shadow);
-}
-.box > #poll{
-  background:transparent;
-  border:none;
-  padding:0;
-  margin:0;
-  box-shadow:none;
-}
-.row{display:flex;gap:12px;flex-wrap:wrap}
-
-/* Tombol Pilihan Voting (Anggota) */
-.pilih{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:22px}
-.pilih button{
-  font-size:1.15rem;
-  padding:20px 16px;
-  border-width:2px;
-  border-radius:16px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  letter-spacing:0.01em;
-}
-.b-Setuju{border-color:var(--ya);color:var(--ya);background:var(--ya-bg)}
-.b-Setuju:hover{background:var(--ya);color:#fff;border-color:var(--ya)}
-.b-Tidak{border-color:var(--no);color:var(--no);background:var(--no-bg)}
-.b-Tidak:hover{background:var(--no);color:#fff;border-color:var(--no)}
-.b-Abstain{border-color:var(--ab);color:var(--ab);background:var(--ab-bg)}
-.b-Abstain:hover{background:var(--ab);color:#fff;border-color:var(--ab)}
-
-/* Grafik Bar Hasil Live */
-.bar{margin:18px 0}
-.bar span{
-  display:flex;
-  justify-content:space-between;
-  font-size:1rem;
-  font-weight:700;
-  margin-bottom:7px;
-}
-body.layar .bar span{font-size:1.65rem;margin-bottom:10px}
-.bar b{
-  display:block;
-  height:16px;
-  background:var(--bg);
-  border:1px solid var(--line);
-  border-radius:999px;
-  overflow:hidden;
-}
-body.layar .bar b{height:34px}
-.bar i{display:block;height:100%;border-radius:999px;transition:width .6s cubic-bezier(0.22,1,0.36,1)}
-.i-Setuju{background:linear-gradient(90deg,#10b981,var(--ya))}
-.i-Tidak{background:linear-gradient(90deg,#f87171,var(--no))}
-.i-Abstain{background:linear-gradient(90deg,#94a3b8,var(--ab))}
-
-/* Pesan Status & Notifikasi */
-#msg:not(:empty){
-  padding:12px 16px;
-  border-radius:12px;
-  font-weight:600;
-  font-size:0.92rem;
-  margin:8px 0 14px;
-}
-.ok{color:var(--ya);background:var(--ya-bg);border:1px solid rgba(5,150,105,0.25)}
-.err{color:var(--no);background:var(--no-bg);border:1px solid rgba(220,38,38,0.25)}
-#poll > p.ok{
-  padding:14px 16px;
-  border-radius:12px;
-  font-weight:700;
-  margin-top:18px;
-  margin-bottom:0;
-}
+input[type=text],input[type=password],input[type=number],textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;background:transparent;margin:6px 0 12px}
+button{padding:14px 18px;border:2px solid var(--ink);border-radius:6px;background:transparent;cursor:pointer;font-weight:bold}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+button.p{background:var(--ink);color:var(--bg)}
+.pilih{display:grid;gap:12px;margin-top:14px}
+.pilih button{font-size:1.3rem;padding:20px}
+.b-Setuju{border-color:var(--ya);color:var(--ya)}.b-Tidak{border-color:var(--no);color:var(--no)}.b-Abstain{border-color:var(--ab);color:var(--ab)}
+.bar{margin:12px 0}.bar span{display:block;font-size:1.2rem;margin-bottom:4px}
+body.layar .bar span{font-size:1.8rem}
+.bar b{display:block;height:26px;background:var(--line);border-radius:4px;overflow:hidden}
+body.layar .bar b{height:44px}
+.bar i{display:block;height:100%;transition:width .5s}
+.i-Setuju{background:var(--ya)}.i-Tidak{background:var(--no)}.i-Abstain{background:var(--ab)}
+.box{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.ok{color:var(--ya)}.err{color:var(--no)}
 </style>
 </head>
 <body>
@@ -265,21 +42,10 @@ const SB_URL='https://yawobkofusfmqawzuamp.supabase.co';
 const SB_KEY='sb_publishable_OxSu5kjCLNWNk3Y--N_iCg_8KR62qrU';
 
 const $=s=>document.querySelector(s);
-const h=(t,p={},...k)=>{
-  const e=document.createElement(t);
-  if(t==='button'&&!p.type)e.type='button';
-  for(const a in p){
-    if(a.startsWith('on')&&typeof p[a]==='function')e[a]=p[a];
-    else e.setAttribute(a,p[a]);
-  }
-  k.flat().forEach(x=>e.append(x));
-  return e;
-};
+const h=(t,p={},...k)=>{const e=document.createElement(t);for(const a in p){if(a==='onclick')e.onclick=p[a];else e.setAttribute(a,p[a])}k.flat().forEach(x=>e.append(x));return e};
 const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const OPS=['Setuju','Tidak','Abstain'];
+const OPS=['Setuju','Tidak'];
 let cur=null,mode=location.hash.slice(1)||'anggota';
-let activeKode='';
-let opUnlocked=false;
 
 async function rpc(n,a={}){
   const r=await fetch(SB_URL+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(a)});
@@ -290,14 +56,8 @@ async function rpc(n,a={}){
 const say=(t,bad)=>{const m=$('#msg');if(m){m.textContent=t;m.className=bad?'err':'ok'}};
 
 function bars(p){
-  const r=p.res,sum=(r.Setuju+r.Tidak+r.Abstain)||1;
-  return OPS.map(k=>h('div',{class:'bar'},
-    h('span',{},
-      h('strong',{},k),
-      h('small',{class:'mut'},r[k]+' suara ('+Math.round(r[k]*100/sum)+'%)')
-    ),
-    h('b',{},h('i',{class:'i-'+k,style:'width:'+(r[k]*100/sum)+'%'}))
-  ));
+  const r=p.res,sum=(r.Setuju+r.Tidak)||1;
+  return OPS.map(k=>h('div',{class:'bar'},h('span',{},k+': '+r[k]+' suara ('+Math.round(r[k]*100/sum)+'%)'),h('b',{},h('i',{class:'i-'+k,style:'width:'+(r[k]*100/sum)+'%'}))));
 }
 
 function paint(){
@@ -311,23 +71,18 @@ function paint(){
   else box.append(h('p',{class:'mut'},'Hasil ditampilkan setelah voting ditutup.'));
   if(mode==='anggota'){
     const done=LS.g('v'+p.id);
-    if(done){
-      box.append(h('p',{class:'ok'},'Suara Anda sudah tercatat: '+done+'.'));
-    }else if(p.status==='open'){
-      if(!activeKode){
-        box.append(h('p',{class:'mut',style:'margin-top:16px;font-weight:600'},'Silakan masukkan dan konfirmasi kode suara Anda di atas untuk memunculkan tombol pilihan.'));
-      }else{
-        const w=h('div',{class:'pilih'});
-        OPS.forEach(k=>w.append(h('button',{class:'b-'+k,onclick:()=>vote(p.id,k)},k)));
-        box.append(w);
-      }
+    if(done)box.append(h('p',{class:'ok'},'Suara Anda sudah tercatat: '+done+'.'));
+    else if(p.status==='open'){
+      const w=h('div',{class:'pilih'});
+      OPS.forEach(k=>w.append(h('button',{class:'b-'+k,onclick:()=>vote(p.id,k)},k)));
+      box.append(w);
     }
   }
 }
 
 async function vote(id,k){
-  const c=activeKode||($('#kode')?$('#kode').value.trim():'');
-  if(!c){say('Masukkan dan konfirmasi kode Anda lebih dulu.',1);return}
+  const c=$('#kode').value.trim();
+  if(!c){say('Masukkan kode Anda lebih dulu.',1);return}
   try{
     const r=await rpc('cast_vote',{c,pid:id,ch:k});
     if(r==='ok'){LS.s('v'+id,k);say('');paint()}
@@ -340,166 +95,54 @@ async function tick(){
 }
 
 function anggota(a){
-  const inp=h('input',{type:'text',id:'kode',placeholder:'Contoh: AB123',autocomplete:'off',autocapitalize:'characters'});
-  const formWrap=h('div',{id:'kode-form'});
-  const badgeWrap=h('div',{id:'kode-badge',class:'badge-info hidden'});
-
-  const syncKodeUI=()=>{
-    if(activeKode){
-      formWrap.classList.add('hidden');
-      badgeWrap.classList.remove('hidden');
-      badgeWrap.replaceChildren(
-        h('span',{},'Kode aktif: ',h('b',{},activeKode)),
-        h('button',{class:'btn-sm',onclick:()=>{
-          activeKode='';
-          inp.value='';
-          say('');
-          syncKodeUI();
-          paint();
-          inp.focus();
-        }},'Ganti Kode')
-      );
-    }else{
-      formWrap.classList.remove('hidden');
-      badgeWrap.classList.add('hidden');
-    }
-  };
-
-  const konfirmasi=(e)=>{
-    if(e)e.preventDefault();
-    const val=inp.value.trim().toUpperCase();
-    if(!val){say('Masukkan kode suara Anda lebih dulu.',1);inp.focus();return}
-    activeKode=val;
-    say('');
-    syncKodeUI();
-    paint();
-  };
-
-  inp.addEventListener('keydown',e=>{if(e.key==='Enter')konfirmasi(e)});
-
-  formWrap.append(
-    h('label',{for:'kode'},'Kode Suara Anda'),
-    h('div',{class:'input-group'},
-      inp,
-      h('button',{type:'button',class:'p',onclick:konfirmasi},'Konfirmasi Kode')
-    )
-  );
-
-  a.append(
-    h('h1',{},'Voting Rapat Anggota'),
-    formWrap,
-    badgeWrap,
-    h('p',{id:'msg','aria-live':'polite'}),
-    h('div',{id:'poll'})
-  );
-  syncKodeUI();
+  a.append(h('h1',{},'Voting rapat anggota'),
+    h('label',{for:'kode'},'Kode suara Anda'),
+    h('input',{type:'text',id:'kode',autocomplete:'off',autocapitalize:'characters'}),
+    h('p',{id:'msg','aria-live':'polite'}),h('div',{id:'poll'}));
 }
-
 function layar(a){
   document.body.classList.add('layar');
   a.append(h('div',{id:'poll'}),h('p',{id:'msg',class:'mut'}));
 }
 
 function operator(a){
-  const pin=h('input',{type:'password',id:'pin',placeholder:'Masukkan PIN',autocomplete:'off'});
-  const pinForm=h('div',{id:'pin-form'});
-  const pinBadge=h('div',{id:'pin-badge',class:'badge-info hidden'});
-  const workspace=h('div',{id:'op-workspace',class:'hidden'});
-
-  const q=h('textarea',{id:'q',rows:'3',placeholder:'Tulis usulan atau pertanyaan rapat di sini...'});
+  const pin=h('input',{type:'password',id:'pin',autocomplete:'off'});
+  const q=h('textarea',{id:'q',rows:'3'});
   const live=h('input',{type:'checkbox',id:'live',checked:'checked'});
   const n=h('input',{type:'number',id:'n',value:'130',min:'1'});
-  const out=h('textarea',{id:'kodes',rows:'6',readonly:'readonly',placeholder:'Kode yang dibuat akan muncul di sini...'});
-  const P=()=>pin.value.trim();
-
-  const syncOpUI=()=>{
-    if(opUnlocked){
-      pinForm.classList.add('hidden');
-      pinBadge.classList.remove('hidden');
-      workspace.classList.remove('hidden');
-      pinBadge.replaceChildren(
-        h('span',{},'Status: ',h('b',{},'Panel Operator Terbuka')),
-        h('button',{class:'btn-sm',onclick:()=>{
-          opUnlocked=false;
-          pin.value='';
-          say('');
-          syncOpUI();
-          pin.focus();
-        }},'Kunci Panel')
-      );
-    }else{
-      pinForm.classList.remove('hidden');
-      pinBadge.classList.add('hidden');
-      workspace.classList.add('hidden');
-    }
+  const out=h('textarea',{id:'kodes',rows:'6',readonly:'readonly'});
+  const P=()=>$('#pin').value;
+  const reset=async wc=>{
+    if(!confirm(wc?'Hapus SEMUA kode suara dan hasil voting? Tidak bisa dibatalkan.':'Hapus semua pertanyaan dan hasil voting? Kode suara tetap ada. Tidak bisa dibatalkan.'))return;
+    try{await rpc('op_reset',{p:P(),with_codes:wc});say('Reset selesai.');tick()}catch(e){say(e.message,1)}
   };
-
-  const masukOp=(e)=>{
-    if(e)e.preventDefault();
-    if(!P()){say('Masukkan PIN operator terlebih dahulu.',1);pin.focus();return}
-    opUnlocked=true;
-    say('');
-    syncOpUI();
-    paint();
-  };
-
-  pin.addEventListener('keydown',e=>{if(e.key==='Enter')masukOp(e)});
-
-  pinForm.append(
-    h('label',{for:'pin'},'PIN Operator'),
-    h('div',{class:'input-group'},
-      pin,
-      h('button',{type:'button',class:'p',onclick:masukOp},'Masuk Panel')
-    )
-  );
-
-  workspace.append(
-    h('div',{class:'box'},
-      h('label',{for:'q'},'Pertanyaan yang akan divoting'),
-      q,
+  a.append(h('h1',{},'Panel operator'),
+    h('label',{for:'pin'},'PIN operator'),pin,
+    h('p',{id:'msg','aria-live':'polite'}),
+    h('div',{class:'box'},h('label',{for:'q'},'Pertanyaan yang akan divoting'),q,
       h('label',{},live,' Tampilkan hasil selama voting berlangsung'),
-      h('div',{class:'row',style:'margin-top:14px'},
+      h('div',{class:'row',style:'margin-top:12px'},
         h('button',{class:'p',onclick:async()=>{
-          if(!q.value.trim()){say('Tulis pertanyaan dulu.',1);return}
-          try{await rpc('op_create',{p:P(),q:q.value.trim(),live:live.checked});say('Voting dibuka.');q.value='';tick()}catch(e){say(e.message,1)}}},'Buka voting'),
+          if(!$('#q').value.trim()){say('Tulis pertanyaan dulu.',1);return}
+          try{await rpc('op_create',{p:P(),q:$('#q').value.trim(),live:$('#live').checked});say('Voting dibuka.');$('#q').value='';tick()}catch(e){say(e.message,1)}}},'Buka voting'),
         h('button',{onclick:async()=>{try{await rpc('op_close',{p:P()});say('Voting ditutup.');tick()}catch(e){say(e.message,1)}}},'Tutup voting'))),
     h('div',{class:'box'},h('div',{id:'poll'})),
-    h('div',{class:'box'},
-      h('label',{for:'n'},'Buat kode suara baru (jumlah)'),
-      n,
-      h('button',{onclick:async()=>{try{const c=await rpc('op_codes',{p:P(),n:+n.value});out.value=c.join('\n');say('Kode dibuat. Salin dan cetak sekarang; kode tidak bisa ditampilkan lagi.')}catch(e){say(e.message,1)}}},'Buat kode'),
-      h('div',{style:'margin-top:14px'},out)),
-    h('div',{class:'box'},
-      h('button',{onclick:async()=>{
-        try{
-          const d=await rpc('op_export',{p:P()});
-          const esc=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-          const rows=[['No','Pertanyaan','Dibuka','Ditutup','Setuju','Tidak','Abstain','Total']].concat(d.map((x,i)=>[i+1,esc(x.pertanyaan),x.dibuka,x.ditutup||'',x.setuju,x.tidak,x.abstain,x.setuju+x.tidak+x.abstain]));
-          const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));
-          const l=h('a',{href:url,download:'hasil-voting.csv'});document.body.append(l);l.click();l.remove();say('Hasil diekspor.');
-        }catch(e){say(e.message,1)}}},'Ekspor hasil (CSV)'))
-  );
-
-  a.append(
-    h('h1',{},'Panel Operator'),
-    pinForm,
-    pinBadge,
-    h('p',{id:'msg','aria-live':'polite'}),
-    workspace
-  );
-  syncOpUI();
+    h('div',{class:'box'},h('label',{for:'n'},'Buat kode suara baru (jumlah)'),n,
+      h('button',{onclick:async()=>{try{const c=await rpc('op_codes',{p:P(),n:+$('#n').value});$('#kodes').value=c.join('\n');say('Kode dibuat. Salin dan cetak sekarang; kode tidak bisa ditampilkan lagi.')}catch(e){say(e.message,1)}}},'Buat kode'),out),
+    h('div',{class:'box'},h('button',{onclick:async()=>{
+      try{
+        const d=await rpc('op_export',{p:P()});
+        const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+        const rows=[['No','Pertanyaan','Dibuka','Ditutup','Setuju','Tidak','Total']].concat(d.map((x,i)=>[i+1,q(x.pertanyaan),x.dibuka,x.ditutup||'',x.setuju,x.tidak,x.setuju+x.tidak]));
+        const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));
+        const l=h('a',{href:url,download:'hasil-voting.csv'});document.body.append(l);l.click();l.remove();say('Hasil diekspor.');
+      }catch(e){say(e.message,1)}}},'Ekspor hasil (CSV)')),
+    h('div',{class:'box'},h('p',{class:'mut'},'Zona reset. Ekspor hasil dulu sebelum mereset.'),
+      h('div',{class:'row'},h('button',{onclick:()=>reset(false)},'Reset hasil voting'),h('button',{onclick:()=>reset(true)},'Reset semuanya (termasuk kode)'))));
 }
 
 const app=$('#app');
-function render(){
-  mode=location.hash.slice(1)||'anggota';
-  document.body.classList.remove('layar');
-  app.replaceChildren();
-  ({anggota,layar,operator}[mode]||anggota)(app);
-  paint();
-}
-window.addEventListener('hashchange',render);
-render();
+({anggota,layar,operator}[mode]||anggota)(app);
 tick();setInterval(tick,3000);
 </script>
 </body>
